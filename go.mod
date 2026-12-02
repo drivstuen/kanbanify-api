@@ -1,4 +1,4 @@
-module kanbanify-api
+module github/drivstuen/kanbanify-api
 
 go 1.24.1
 
