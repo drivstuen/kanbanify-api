@@ -3,3 +3,4 @@ kanbanify-api
 .DS_Store
 database/psql/data
 __*
+cfg/secrets/**

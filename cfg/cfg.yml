@@ -1,0 +1,15 @@
+port: 8080
+environment: DEMO
+
+db:
+  host: subscription-tracker.mysql.database.azure.com
+  port: 3306
+  user: sigdriv
+  password: file::./secrets/dbPassword.txt
+  name: kanbanify
+  driver: mysql
+  sslMode: true
+
+# cronJobs:
+#   disableCronJobs: true
+#   informExpiringTokens: "0 10 * * *" # Every day at 10:00 AM

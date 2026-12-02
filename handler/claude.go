@@ -3,16 +3,16 @@ package handler
 import (
 	"context"
 	"fmt"
-	"kanbanify-api/model"
-	"kanbanify-api/utils"
 	"os"
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
+	"github.com/drivstuen/kanbanify-api/model"
+	"github.com/drivstuen/kanbanify-api/utils"
 	"github.com/sirupsen/logrus"
 )
 
-func classifyIssue(issue model.Issue) (model.Variant, error) {
+func classifyIssue(issue model.Issue) (string, error) {
 	apiKey := os.Getenv("CLAUDE_API_KEY")
 	if apiKey == "" {
 		return "", fmt.Errorf("CLAUDE_API_KEY is not set")
@@ -61,11 +61,11 @@ Beskrivelse: %s
 
 	switch res {
 	case "bug":
-		return model.VariantBug, nil
+		return "bug", nil
 	case "chore":
-		return model.VariantChore, nil
+		return "chore", nil
 	case "task":
-		return model.VariantTask, nil
+		return "task", nil
 	default:
 		return "", fmt.Errorf("Invalid response from Claude: %s", res)
 	}

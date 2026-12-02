@@ -6,10 +6,11 @@ type Issue struct {
 	KanbanID    string    `json:"id"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
-	Status      Status    `json:"status"`
-	Variant     Variant   `json:"variant"`
+	Status      string    `json:"status"`
+	Variant     string    `json:"variant"`
 	CreatedAt   time.Time `json:"createdAt"`
 	UpdatedAt   time.Time `json:"updatedAt"`
+	IsDemo      bool      `json:"isDemo"`
 }
 
 type Status string
