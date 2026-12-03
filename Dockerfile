@@ -12,13 +12,16 @@ ENV GOPRIVATE=github.com/Sigdriv/*,github.com/drivstuen/*
 COPY go.mod go.sum ./
 
 RUN --mount=type=secret,id=github_token \
-    if [ -s /run/secrets/github_token ]; then \
+    TOKEN="$(tr -d '[:space:]' < /run/secrets/github_token 2>/dev/null || true)" && \
+    if [ -n "$TOKEN" ]; then \
+      GIT_TERMINAL_PROMPT=0 \
       GIT_CONFIG_COUNT=1 \
-      GIT_CONFIG_KEY_0="url.https://x-access-token:$(cat /run/secrets/github_token)@github.com/.insteadOf" \
+      GIT_CONFIG_KEY_0="url.https://x-access-token:${TOKEN}@github.com/.insteadOf" \
       GIT_CONFIG_VALUE_0="https://github.com/" \
       go mod download; \
     else \
-      go mod download; \
+      echo "ERROR: github_token secret is empty or missing" >&2; \
+      exit 1; \
     fi
 
 COPY . .
