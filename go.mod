@@ -8,6 +8,8 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5
 )
 
+require github.com/robfig/cron/v3 v3.0.1
+
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/Sigdriv/go-pkg v0.0.0-20261020174013-341f177defe6

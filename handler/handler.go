@@ -10,6 +10,7 @@ import (
 	"github.com/drivstuen/kanbanify-api/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/robfig/cron/v3"
 	"github.com/sirupsen/logrus"
 	"go.yaml.in/yaml/v3"
 )
@@ -19,9 +20,9 @@ const (
 )
 
 type Handler struct {
-	Config Config `yaml:",inline"`
-	DB     db.DB  `yaml:"db" validate:"required"`
-	// CronJobs  CronJobs `yaml:"cronJobs" validate:"required"`
+	Config    Config   `yaml:",inline"`
+	DB        db.DB    `yaml:"db" validate:"required"`
+	CronJobs  CronJobs `yaml:"cronJobs" validate:"required"`
 	Validator utils.Validator
 	Log       *logrus.Logger
 }
@@ -32,8 +33,19 @@ type Config struct {
 }
 
 type CronJobs struct {
-	DisableCronJobs      bool   `yaml:"disableCronJobs" validate:"required"`
-	InformExpiringTokens string `yaml:"informExpiringTokens" validate:"required"`
+	DisableCronJobs bool   `yaml:"disableCronJobs"`
+	ResetIssues     string `yaml:"resetIssues" validate:"required"`
+}
+
+func (srv *Handler) SetupCronJobs() {
+	c := cron.New()
+
+	_, err := c.AddFunc(srv.CronJobs.ResetIssues, srv.resetIssues)
+	if err != nil {
+		panic(err.Error())
+	}
+
+	c.Start()
 }
 
 func CreateHandler() (srv Handler) {

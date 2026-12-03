@@ -39,6 +39,7 @@ func (db *DB) GetIssues() (issues []structs.Issue, err error) {
 	query := `
 		SELECT kanban_id, title, description, status, variant, created_at, updated_at, isDemo
 		FROM issues
+		WHERE isDeleted IS NULL OR isDeleted = 0
 	`
 
 	issues, err = database.Query[structs.Issue](&db.DB, query, nil)
@@ -131,8 +132,9 @@ func (db *DB) DeleteIssue(kanbanID string) (err error) {
 	}
 
 	query := `
-		DELETE FROM issues
-		WHERE id = :id
+		update issues
+		set isDeleted = 1
+		where id = :id
 	`
 
 	args := map[string]interface{}{
@@ -142,6 +144,60 @@ func (db *DB) DeleteIssue(kanbanID string) (err error) {
 	_, err = database.Exec(&db.DB, query, args)
 	if err != nil {
 		err = fmt.Errorf("failed to delete issue >> %w", err)
+		return
+	}
+
+	return
+}
+
+func (db *DB) ResetDemoIssues(demoIssues []model.Issue) (err error) {
+	query := `
+		INSERT INTO issues (
+			kanban_id,
+			title,
+			description,
+			status,
+			variant,
+			created_at,
+			updated_at,
+			isDemo
+		)
+		VALUES (:kanban_id, :title, :description, :status, :variant, :created_at, :updated_at, 1)
+		ON DUPLICATE KEY UPDATE
+			title = VALUES(title),
+			description = VALUES(description),
+			updated_at = VALUES(updated_at)
+	`
+
+	for _, issue := range demoIssues {
+		_, err = database.Exec(&db.DB, query, map[string]interface{}{
+			"kanban_id":   issue.KanbanID,
+			"title":       issue.Title,
+			"description": issue.Description,
+			"status":      issue.Status,
+			"variant":     issue.Variant,
+			"created_at":  issue.CreatedAt,
+			"updated_at":  issue.UpdatedAt,
+		})
+		if err != nil {
+			err = fmt.Errorf("failed to reset demo issues >> %w", err)
+			return
+		}
+	}
+
+	return
+}
+
+func (db *DB) DeleteNonDemoIssues() (err error) {
+	query := `
+		update issues
+		set isDeleted = 1
+		where isDemo = 0
+	`
+
+	_, err = database.Exec(&db.DB, query, nil)
+	if err != nil {
+		err = fmt.Errorf("failed to delete non-demo issues >> %w", err)
 		return
 	}
 

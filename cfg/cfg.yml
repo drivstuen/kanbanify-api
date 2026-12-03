@@ -10,6 +10,6 @@ db:
   driver: mysql
   sslMode: true
 
-# cronJobs:
-#   disableCronJobs: true
-#   informExpiringTokens: "0 10 * * *" # Every day at 10:00 AM
+cronJobs:
+  disableCronJobs: false
+  resetIssues: 0 1 * * * # This cron job will run every day @ 01.00 to delete non-demo issues and reset the demo issues to their default state. This is useful for demo purposes, as it allows users to see the application in a clean state without having to manually delete issues.

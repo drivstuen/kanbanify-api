@@ -3,7 +3,9 @@ package handler
 import (
 	"math/rand/v2"
 	"net/http"
+	"time"
 
+	"github.com/drivstuen/kanbanify-api/demo"
 	"github.com/drivstuen/kanbanify-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
@@ -120,5 +122,25 @@ func (srv *Handler) deleteIssue(c *gin.Context) {
 		return
 	}
 
-	c.IndentedJSON(http.StatusOK, gin.H{"message": "Issue deleted successfully"})
+	c.JSON(http.StatusOK, gin.H{"message": "Issue deleted successfully"})
+}
+
+func (srv *Handler) resetIssues() {
+	logrus.Info("Resetting demo issues in database...")
+
+	demoIssues := demo.DemoIssues(time.Now())
+
+	err := srv.DB.ResetDemoIssues(demoIssues)
+	if err != nil {
+		logrus.Error("Error resetting demo issues in database << ", err)
+		return
+	}
+
+	err = srv.DB.DeleteNonDemoIssues()
+	if err != nil {
+		logrus.Error("Error deleting non-demo issues from database << ", err)
+		return
+	}
+
+	logrus.Info("Demo issues reset successfully")
 }

@@ -11,6 +11,7 @@ type Issue struct {
 	CreatedAt   time.Time `json:"createdAt"`
 	UpdatedAt   time.Time `json:"updatedAt"`
 	IsDemo      bool      `json:"isDemo"`
+	IsDeleted   bool      `json:"isDeleted"`
 }
 
 type Status string
