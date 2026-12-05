@@ -1,10 +1,13 @@
 port: 8080
 environment: DEMO
 
+claude:
+  apiKey: file::./secrets/claudeApiKey.txt
+
 db:
-  host: subscription-tracker.mysql.database.azure.com
+  host: files::./secrets/dbHost.txt
   port: 3306
-  user: sigdriv
+  user: file::./secrets/dbUser.txt
   password: file::./secrets/dbPassword.txt
   name: kanbanify
   driver: mysql

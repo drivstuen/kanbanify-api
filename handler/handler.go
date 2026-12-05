@@ -6,6 +6,7 @@ import (
 	"time"
 
 	readcfg "github.com/Sigdriv/go-pkg/readCfg"
+	"github.com/drivstuen/kanbanify-api/claude"
 	"github.com/drivstuen/kanbanify-api/db"
 	"github.com/drivstuen/kanbanify-api/utils"
 	"github.com/gin-gonic/gin"
@@ -20,9 +21,10 @@ const (
 )
 
 type Handler struct {
-	Config    Config   `yaml:",inline"`
-	DB        db.DB    `yaml:"db" validate:"required"`
-	CronJobs  CronJobs `yaml:"cronJobs" validate:"required"`
+	Config    Config        `yaml:",inline"`
+	DB        db.DB         `yaml:"db" validate:"required"`
+	Claude    claude.Claude `yaml:"claude" validate:"required"`
+	CronJobs  CronJobs      `yaml:"cronJobs" validate:"required"`
 	Validator utils.Validator
 	Log       *logrus.Logger
 }

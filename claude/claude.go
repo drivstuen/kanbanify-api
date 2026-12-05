@@ -1,9 +1,8 @@
-package handler
+package claude
 
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
@@ -12,13 +11,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-func classifyIssue(issue model.Issue) (string, error) {
-	apiKey := os.Getenv("CLAUDE_API_KEY")
-	if apiKey == "" {
-		return "", fmt.Errorf("CLAUDE_API_KEY is not set")
-	}
+type Claude struct {
+	ApiKey string `yaml:"apiKey" validate:"required"`
+}
 
-	client := anthropic.NewClient(option.WithAPIKey(apiKey))
+func (c *Claude) ClassifyIssue(issue model.Issue) (variant string, err error) {
+	client := anthropic.NewClient(option.WithAPIKey(c.ApiKey))
 
 	prompt := fmt.Sprintf(`
 Du er en klassifiseringsmotor for et Kanban-system. Du får en tittel og en beskrivelse av en oppgave.
@@ -44,15 +42,17 @@ Beskrivelse: %s
 			Role:    anthropic.MessageParamRoleUser,
 			Content: utils.MakeTextContent(prompt),
 		}},
-		Model: anthropic.ModelClaude3_7SonnetLatest,
+		Model: anthropic.ModelClaude3_5HaikuLatest,
 	})
 
 	if err != nil {
-		return "", fmt.Errorf("Failed to classify issue: %w", err)
+		err = fmt.Errorf("Failed to classify issue: %w", err)
+		return
 	}
 
 	if message == nil {
-		return "", fmt.Errorf("No message returned from Claude")
+		err = fmt.Errorf("No message returned from Claude")
+		return
 	}
 
 	res := message.Content[0].Text
@@ -61,13 +61,16 @@ Beskrivelse: %s
 
 	switch res {
 	case "bug":
-		return "bug", nil
+		variant = "bug"
+		return
 	case "chore":
-		return "chore", nil
+		variant = "chore"
+		return
 	case "task":
-		return "task", nil
+		variant = "task"
+		return
 	default:
-		return "", fmt.Errorf("Invalid response from Claude: %s", res)
+		err = fmt.Errorf("Invalid response from Claude: %s", res)
+		return
 	}
-
 }

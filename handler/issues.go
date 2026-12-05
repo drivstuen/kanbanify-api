@@ -56,7 +56,7 @@ func (srv *Handler) createIssue(c *gin.Context) {
 	// Due to costs associated with using the Claude API, we will not be classifying issues in the DEMO environment.
 	// Instead, we will randomly assign a variant to the issue.
 	if srv.Config.Environment != "DEMO" {
-		newIssue.Variant, err = classifyIssue(newIssue)
+		newIssue.Variant, err = srv.Claude.ClassifyIssue(newIssue)
 		if err != nil {
 			log.Error("Error classifying issue << ", err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to classify issue"})
