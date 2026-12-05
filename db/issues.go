@@ -152,7 +152,7 @@ func (db *DB) DeleteIssue(kanbanID string) (err error) {
 
 func (db *DB) ResetDemoIssues(demoIssues []model.Issue) (err error) {
 	query := `
-		INSERT INTO (Issues (
+		INSERT INTO Issues (
 			kanban_id,
 			title,
 			description,
