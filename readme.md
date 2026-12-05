@@ -1,3 +1,40 @@
+# Kanbanify API
+
+Backend for **Kanbanify**, a simple Kanban board where users create issues and move them between _To Do_, _In Progress_ and _Done_. Everything is stored in a MySQL database. New issues are automatically classified by Claude as `bug`, `chore` or `task`.
+
+Built with Go, Gin and MySQL. Frontend: [kanbanify](https://github.com/drivstuen/kanbanify)
+
+## Background
+
+This project was built as part of my _minifagprøve_ (a smaller practice version of the Norwegian trade certificate exam, _fagprøve_) in spring 2025. The relevant tasks were:
+
+- **Oppgave 3:** Build Kanbanify, a Kanban board with the columns To Do, In Progress and Done, backed by a database.
+- **Oppgave 4:** Extend it with an AI service that sorts each task into one of three categories based on its text.
+- **Oppgave 5:** Explain the system architecture (user → backend → storage/AI → frontend) with a database diagram and a sequence diagram.
+
+> The assignment named the categories _Bug_, _Feature_ and _Chore_. This implementation uses `task` in place of _Feature_.
+
+## API
+
+| Method   | Path          | Description                                     |
+| -------- | ------------- | ----------------------------------------------- |
+| `GET`    | `/issues`     | List all issues                                 |
+| `POST`   | `/issue`      | Create an issue (classified automatically)      |
+| `PATCH`  | `/issue`      | Update an issue, e.g. move it to another column |
+| `DELETE` | `/issues/:id` | Delete an issue                                 |
+
+## Project structure
+
+| Folder     | Contents                                    |
+| ---------- | ------------------------------------------- |
+| `cfg/`     | Config file for local development           |
+| `db/`      | Database access                             |
+| `demo/`    | Demo issues used in `DEMO` mode             |
+| `handler/` | HTTP handlers and the Claude classification |
+| `model/`   | Data models                                 |
+| `utils/`   | Shared helpers                              |
+| `vendor/`  | Vendored Go dependencies                    |
+
 ## Configuration
 
 At startup the app reads `./cfg/cfg.yml`.
@@ -8,12 +45,8 @@ At startup the app reads `./cfg/cfg.yml`.
 port: 8080
 environment: DEMO # DEV | DEMO | PROD
 
-claude:
-  model: claude-2.0 # or claude-1.3
-  apiKey: file::./secrets/claudeApiKey.txt # read from a file
-
 db:
-  host: file::./secrets/db-host.txt # read from a file
+  host: file::./secrets/dbHost.txt # read from a file
   port: 3306
   user: file::./secrets/dbUser.txt # read from a file
   password: file::./secrets/dbPassword.txt # read from a file
@@ -36,13 +69,17 @@ Values written as `file::<path>` are read from that file, so secrets stay out of
 
 ### Environments
 
-| Value  | Behaviour                                               |
-| ------ | ------------------------------------------------------- |
-| `DEV`  | Classifies issues with Claude                           |
-| `DEMO` | Assigns a random variant (no AI calls, so no API costs) |
-| `PROD` | Classifies issues with Claude                           |
+| Value  | Behaviour                                                                          |
+| ------ | ---------------------------------------------------------------------------------- |
+| `DEV`  | Classifies issues with Claude                                                      |
+| `DEMO` | Assigns a random category (`bug`, `chore` or `task`). No AI calls, so no API costs |
+| `PROD` | Classifies issues with Claude                                                      |
 
-The nightly reset job runs only when `disableCronJobs` is `false`. The dev config leaves it off. Turn it on in the demo deployment's config.
+### Nightly reset
+
+When `disableCronJobs` is `false`, a job runs on the `resetIssues` schedule. It **deletes all non-demo issues** and restores the demo issues to their default state, so the public demo stays clean.
+
+The dev config leaves it off. Turn it on only in the demo deployment's config. Never enable it against real data.
 
 ## Getting started
 
@@ -55,8 +92,10 @@ The nightly reset job runs only when `disableCronJobs` is `false`. The dev confi
 ### Run locally
 
 ```bash
-# 1. Add the database password
+# 1. Add the database connection details
 mkdir -p secrets
+echo "localhost"        > secrets/dbHost.txt
+echo "your-db-user"     > secrets/dbUser.txt
 echo "your-db-password" > secrets/dbPassword.txt
 
 # 2. Adjust cfg/cfg.yml if needed
