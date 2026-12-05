@@ -5,7 +5,7 @@ claude:
   apiKey: file::./secrets/claudeApiKey.txt
 
 db:
-  host: files::./secrets/dbHost.txt
+  host: file::./secrets/dbHost.txt
   port: 3306
   user: file::./secrets/dbUser.txt
   password: file::./secrets/dbPassword.txt

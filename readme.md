@@ -25,15 +25,16 @@ This project was built as part of my _minifagprøve_ (a smaller practice version
 
 ## Project structure
 
-| Folder     | Contents                                    |
-| ---------- | ------------------------------------------- |
-| `cfg/`     | Config file for local development           |
-| `db/`      | Database access                             |
-| `demo/`    | Demo issues used in `DEMO` mode             |
-| `handler/` | HTTP handlers and the Claude classification |
-| `model/`   | Data models                                 |
-| `utils/`   | Shared helpers                              |
-| `vendor/`  | Vendored Go dependencies                    |
+| Folder     | Contents                                 |
+| ---------- | ---------------------------------------- |
+| `cfg/`     | Config file for local development        |
+| `claude/`  | Claude client that classifies new issues |
+| `db/`      | Database access                          |
+| `demo/`    | Demo issues used in `DEMO` mode          |
+| `handler/` | HTTP handlers, routes and cron jobs      |
+| `model/`   | Data models                              |
+| `utils/`   | Shared helpers                           |
+| `vendor/`  | Vendored Go dependencies                 |
 
 ## Configuration
 
@@ -44,6 +45,9 @@ At startup the app reads `./cfg/cfg.yml`.
 ```yaml
 port: 8080
 environment: DEMO # DEV | DEMO | PROD
+
+claude:
+  apiKey: file::./secrets/claudeApiKey.txt # read from a file
 
 db:
   host: file::./secrets/dbHost.txt # read from a file
@@ -59,13 +63,14 @@ cronJobs:
   resetIssues: 0 1 * * * # every day at 01:00
 ```
 
-Values written as `file::<path>` are read from that file, so secrets stay out of the config.
+Values written as `file::<path>` are read from that file, so secrets stay out of the config. All secret files live in `secrets/`, which isn't committed.
 
-### Environment variables
-
-| Variable         | Required                        | Description                              |
-| ---------------- | ------------------------------- | ---------------------------------------- |
-| `CLAUDE_API_KEY` | When `environment` isn't `DEMO` | Anthropic API key for classifying issues |
+| File                       | Contents                                 |
+| -------------------------- | ---------------------------------------- |
+| `secrets/claudeApiKey.txt` | Anthropic API key for classifying issues |
+| `secrets/dbHost.txt`       | MySQL host                               |
+| `secrets/dbUser.txt`       | MySQL user                               |
+| `secrets/dbPassword.txt`   | MySQL password                           |
 
 ### Environments
 
@@ -74,6 +79,8 @@ Values written as `file::<path>` are read from that file, so secrets stay out of
 | `DEV`  | Classifies issues with Claude                                                      |
 | `DEMO` | Assigns a random category (`bug`, `chore` or `task`). No AI calls, so no API costs |
 | `PROD` | Classifies issues with Claude                                                      |
+
+> The `claude.apiKey` field is required by the config validation in every environment. In `DEMO` mode the key is never used, so any placeholder value works.
 
 ### Nightly reset
 
@@ -92,16 +99,16 @@ The dev config leaves it off. Turn it on only in the demo deployment's config. N
 ### Run locally
 
 ```bash
-# 1. Add the database connection details
+# 1. Add the secrets
 mkdir -p secrets
 echo "localhost"        > secrets/dbHost.txt
 echo "your-db-user"     > secrets/dbUser.txt
 echo "your-db-password" > secrets/dbPassword.txt
+echo "sk-ant-..."       > secrets/claudeApiKey.txt   # any placeholder works in DEMO mode
 
 # 2. Adjust cfg/cfg.yml if needed
 
 # 3. Run
-export CLAUDE_API_KEY=sk-ant-...   # skip this in DEMO mode
 go run .
 ```
 
@@ -119,6 +126,6 @@ docker build --secret id=github_token,env=GITHUB_TOKEN -t kanbanify-api .
 
 ### Deployment
 
-The image contains only the binary. The config (`/app/cfg/cfg.yml`), secrets and environment variables come from the `docker-compose` file for each environment (demo or production). They aren't baked into the image or taken from this repo.
+The image contains only the binary. The config (`/app/cfg/cfg.yml`) and secrets come from the `docker-compose` file for each environment (demo or production). They aren't baked into the image or taken from this repo.
 
 > The image targets `linux/arm64`.
