@@ -11,5 +11,5 @@ db:
   sslMode: true
 
 cronJobs:
-  disableCronJobs: false
+  disableCronJobs: true
   resetIssues: 0 1 * * * # This cron job will run every day @ 01.00 to delete non-demo issues and reset the demo issues to their default state. This is useful for demo purposes, as it allows users to see the application in a clean state without having to manually delete issues.

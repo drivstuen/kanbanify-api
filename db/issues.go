@@ -11,7 +11,7 @@ import (
 func (db *DB) GetIssueByKanbanID(kanbanID string) (issue structs.Issue, err error) {
 	query := `
 		SELECT id, kanban_id, title, description, status, variant, created_at, updated_at, isDemo
-		FROM issues
+		FROM Issues
 		WHERE kanban_id = :kanbanId
 	`
 
@@ -38,7 +38,7 @@ func (db *DB) GetIssueByKanbanID(kanbanID string) (issue structs.Issue, err erro
 func (db *DB) GetIssues() (issues []structs.Issue, err error) {
 	query := `
 		SELECT kanban_id, title, description, status, variant, created_at, updated_at, isDemo
-		FROM issues
+		FROM Issues
 		WHERE isDeleted IS NULL OR isDeleted = 0
 	`
 
@@ -53,7 +53,7 @@ func (db *DB) GetIssues() (issues []structs.Issue, err error) {
 
 func (db *DB) CreateIssue(issue model.Issue) (newIssue model.Issue, err error) {
 	query := `
-		INSERT INTO issues (title, kanban_id, description, status, variant)
+		INSERT INTO Issues (title, kanban_id, description, status, variant)
 		VALUES (:title, :kanbanId, :description, :status, :variant)
 	`
 
@@ -75,7 +75,7 @@ func (db *DB) CreateIssue(issue model.Issue) (newIssue model.Issue, err error) {
 	newIssue.KanbanID = fmt.Sprintf("KAN-%s", id)
 
 	query = `
-		UPDATE issues
+		UPDATE Issues
 		SET kanban_id = :kanbanId
 		WHERE id = :id
 	`
@@ -102,7 +102,7 @@ func (db *DB) UpdateIssue(issue model.Issue) (err error) {
 	}
 
 	query := `
-		UPDATE issues
+		UPDATE Issues
 		SET title = :title, description = :description, status = :status, variant = :variant
 		WHERE id = :id 
 	`
@@ -132,7 +132,7 @@ func (db *DB) DeleteIssue(kanbanID string) (err error) {
 	}
 
 	query := `
-		update issues
+		update Issues
 		set isDeleted = 1
 		where id = :id
 	`
@@ -152,7 +152,7 @@ func (db *DB) DeleteIssue(kanbanID string) (err error) {
 
 func (db *DB) ResetDemoIssues(demoIssues []model.Issue) (err error) {
 	query := `
-		INSERT INTO issues (
+		INSERT INTO (ssues (
 			kanban_id,
 			title,
 			description,
@@ -190,7 +190,7 @@ func (db *DB) ResetDemoIssues(demoIssues []model.Issue) (err error) {
 
 func (db *DB) DeleteNonDemoIssues() (err error) {
 	query := `
-		update issues
+		update Issues
 		set isDeleted = 1
 		where isDemo = 0
 	`
